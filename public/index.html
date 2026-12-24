@@ -59,11 +59,14 @@ header button[aria-pressed=false]{opacity:.7;text-decoration:line-through}
 .play .camel.b{bottom:4px}
 .step svg{animation:st .35s 2}@keyframes st{50%{transform:translateY(-9px) rotate(-4deg)}}
 .flag{position:absolute;right:3%;bottom:30px;width:40px;display:none}.play .flag{display:block}
+@media(max-width:560px){header:has(#home:not([hidden])) h1{display:none}}
+.noar [lang=ar]{display:none!important}
 </style>
 <header>
   <h1>Chinese desert quest<span dir="rtl" lang="ar" style="font-size:.72em;text-align:left">رحلة الصحراء الصينية</span></h1>
   <button id="sn" aria-pressed="true">Sound</button>
   <button id="tm" aria-pressed="true">Timer</button>
+  <button id="ar" aria-pressed="true">Arabic</button>
   <button id="home" hidden>Home</button>
 </header>
 <div id="scene">
@@ -342,6 +345,17 @@ addEventListener('keydown',e=>{if(S.v!='q'||S.done||e.target.tagName=='INPUT')re
 const boot=d=>{if(d&&d.v&&Array.isArray(d.qs))S={...S,...d};render()};
 boot();
 }
+</script>
+<script>
+/* Arabic on / off. lang=ar parts are hidden by CSS; Arabic typed next to English is matched against SET, so a pupil's own Arabic name stays */
+(()=>{const SET=new Set(["توصيل", "صور", "قواعد", "حوار", "كتابة", "أحسنت!", "أخطائي", "أفضل النتائج", "أو اضغط على خيمة واحدة للتدرّب على جزء واحد.", "إجابتك", "اتبع الخطوط الرمادية.", "استخدم «نسخ السجل».", "استمع", "اضغط مرة أخرى للحذف", "اكتب", "اكتب أولًا.", "الاسم", "التالي", "التصحيح", "السؤال", "الصحيح", "الفريق الأحمر", "الفريق الأخضر", "الفصل", "النسخ غير متاح هنا", "انتهى الوقت", "انتهى الوقت!", "انظر إلى الجواب.", "تحقّق", "ترتيب جديد", "تصدير الكل", "تصدير الملف", "تعادل!", "تم الحفظ", "تم النسخ", "حاول مرة أخرى.", "حذف الكل", "خطأ", "راجع أخطائي", "سباق بين فريقين بالتناوب", "سجل التعلّم", "سجلات التعلّم على هذا الجهاز", "شاهد", "صحيح", "عدد الخطوط", "فاز الفريق الأحمر!", "فاز الفريق الأخضر!", "كتابتك", "كل أسئلة ورقة المراجعة بترتيب جديد", "كل الأسئلة", "كل السجلات", "لا توجد أخطاء.", "لا توجد سجلات بعد.", "لا يوجد صوت صيني على هذا الجهاز.", "لم يُحفظ", "مسح", "ممتاز!", "نسبة التطابق", "نسخ السجل", "نسخ الكل", "نقطة", "واصل التدرّب!"]),RUN=/\s*«?[\u0600-\u06ff][\u0600-\u06ff\s«»]*[.!»]*/g,O=new WeakMap,H=document.documentElement,b=document.getElementById('ar');let on=true;try{on=localStorage.cdq_ar!='0'}catch{}
+const cut=t=>t.replace(RUN,m=>SET.has(m.trim())?(/\s$/.test(m)?' ':''):m),AR=/[\u0600-\u06ff]/,
+text=n=>{const o=O.get(n);if(on){if(o&&n.data==o[1])n.data=o[0];O.delete(n)}else if(AR.test(n.data)&&!n.parentElement?.closest('[lang=ar],script,style')){const s=cut(n.data);if(s!=n.data){O.set(n,[n.data,s]);n.data=s}}},
+walk=r=>{if(r.nodeType==3)return text(r);if(r.nodeType!=1)return;const w=document.createTreeWalker(r,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(text);
+ for(const e of[r,...r.querySelectorAll('[aria-label]')]){const l=e.getAttribute('aria-label');if(!l)continue;if(on){if(e.dataset.al)e.setAttribute('aria-label',e.dataset.al)}else{const s=cut(l);if(s!=l){e.dataset.al=l;e.setAttribute('aria-label',s)}}}},
+set=()=>{H.classList.toggle('noar',!on);b.setAttribute('aria-pressed',on);walk(document.body)};
+new MutationObserver(m=>{if(!on)for(const x of m)x.type=='characterData'?text(x.target):x.addedNodes.forEach(walk)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+b.onclick=()=>{on=!on;try{localStorage.cdq_ar=on?'1':'0'}catch{}set()};set()})();
 </script>
 </body>
 </html>
